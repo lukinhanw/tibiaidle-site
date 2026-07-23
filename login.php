@@ -1,6 +1,28 @@
 <?php
 declare(strict_types=1);
 
+// CORS: a página do client é servida por http://localhost mas pode postar o login
+// para http://127.0.0.1 (ou vice-versa) — origens distintas. Sem cookies, '*' é seguro.
+// Ecoa a origem exata (em vez de '*') e permite credenciais: o servidor devolve
+// 200 mas o navegador recusa entregar a resposta cross-origin à página quando o
+// ACAO é '*' e o fetch está em modo credenciado -> httpStatus=-1 no client.
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '*';
+header('Access-Control-Allow-Origin: ' . $origin);
+header('Access-Control-Allow-Credentials: true');
+header('Vary: Origin');
+header('Access-Control-Allow-Methods: POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Max-Age: 5');
+// A página do client roda cross-origin-isolated (COEP: require-corp). Sem este
+// header o navegador bloqueia respostas cross-origin (localhost -> 127.0.0.1)
+// mesmo com CORS OK.
+header('Cross-Origin-Resource-Policy: cross-origin');
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
 header('Content-Type: application/json; charset=utf-8');
 
 $config = require __DIR__ . '/login_config-15.php';
@@ -142,7 +164,8 @@ function handleLogin(mysqli $db, array $config, object $request): void
     }
 
     $server = $config['server'];
-    $port = (int) $server['gamePort'];
+    $isWebClient = isset($request->platform) && $request->platform === 'web';
+    $port = (int) ($isWebClient && isset($server['gamePortWeb']) ? $server['gamePortWeb'] : $server['gamePort']);
     $ip = (string) $server['ip'];
 
     $worlds = [[

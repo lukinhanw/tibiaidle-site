@@ -14,6 +14,7 @@ return [
         'ip' => '127.0.0.1',
         'name' => 'Crystal',
         'gamePort' => 7172,
+        'gamePortWeb' => 7872, // ws-tcp-bridge.js: forwards to real gameProtocolPort 7172 for the WASM/browser client
         'location' => 'BRA',
         'worldType' => 'pvp', // pvp | no-pvp | pvp-enforced
     ],
