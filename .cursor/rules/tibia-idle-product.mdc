@@ -1,0 +1,14 @@
+---
+description: Product context for the Canary 15.25 Tibia Idle web and login workspace
+alwaysApply: true
+---
+
+# Tibia Idle Web Root
+
+- This Apache document root is the login/account API and local WASM host for a Tibia Idle product using Crystal/Canary protocol 15.25.
+- Canonical product memory is `C:\crystalserver\memory\tibia-idle-context.md`; operational details are in `C:\crystalserver\memory\web-client-setup.md` and `deploy/README.md`.
+- `login.php`, `login_config-15.php`, and `clientcreateaccount.php` are the active 15.25 path. The 13.10 files are legacy and must not be mixed into the active flow.
+- Keep database schema/auth assumptions aligned with `C:\crystalserver`, and keep advertised hosts/ports aligned with `C:\crystalcliente`.
+- Desktop uses game TCP while the browser uses the WebSocket bridge; login responses intentionally choose different ports.
+- Treat passwords, session keys, database credentials, tokens, logs, and local infrastructure configuration as sensitive.
+- Preserve unrelated working-tree changes. Never deploy, restart services, alter production data, commit, or push unless explicitly requested.

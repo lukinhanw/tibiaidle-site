@@ -1,0 +1,18 @@
+---
+description: Login API, account creation, CORS isolation, and WASM hosting contracts
+globs: "**/*.{php,html,htaccess,js}"
+alwaysApply: false
+---
+
+# Login and WASM Hosting
+
+- Keep the active login response compatible with protocol 1525 and Crystal Server password authentication; do not switch session formats in only one component.
+- Use prepared statements and server-side validation for every account, character, and login input. Return generic authentication errors.
+- Do not log or echo plaintext passwords, session keys, tokens, database credentials, or raw authentication payloads.
+- Keep local/public host selection explicit. Desktop game traffic uses TCP 7172; browser traffic uses local WS 7872 or public WSS 7443.
+- Preserve login CORS/CORP behavior required by a COEP-isolated WASM page. If credentials/cookies are introduced, replace broad reflected-origin behavior with an allowlist.
+- `client/.htaccess` must preserve COOP `same-origin`, COEP `require-corp`, and MIME `application/wasm`; production nginx must mirror them.
+- Static browser artifacts come from `C:\crystalcliente\build-emscripten\bin`. Never deploy a tiny Git LFS pointer as `client/otclient.data`.
+- Changes to embedded client Lua/assets require a forced WASM relink before copying artifacts.
+- This workspace has no automated test suite; validate focused PHP syntax/requests, response headers, login shape, and `C:\crystalserver\deploy\verify.sh` when explicitly requested.
+- Do not modify live database rows or production services as part of ordinary code validation.
