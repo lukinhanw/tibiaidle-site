@@ -62,6 +62,10 @@ switch ($action) {
     handleGenerateCharacterName($mysqli);
     break;
 
+  case 'createaccount':
+    handleCreateAccount($mysqli, $request);
+    break;
+
   case 'createaccountandcharacter':
     handleCreateAccountAndCharacter($mysqli, $request);
     break;
@@ -348,6 +352,41 @@ function createCharacterForAccount(mysqli $db, int $accountId, string $character
     throw new RuntimeException('Failed to create the character.');
   }
   $stmt->close();
+}
+
+// Cria SOMENTE a conta. O cliente tem uma tela de "criar conta" que nao pede
+// personagem nenhum: quem acabou de se registrar cai na lista de personagens e
+// cria o primeiro de la, pelo 'createcharacter'. Mesmas validacoes de email e
+// senha do fluxo completo - a diferenca e nao chamar createCharacterForAccount.
+function handleCreateAccount(mysqli $db, object $request): void
+{
+  $email = isset($request->EMail) ? trim((string) $request->EMail) : '';
+  $password = isset($request->Password) ? (string) $request->Password : '';
+
+  $fail = function (int $errorCode, string $errorMessage) {
+    sendJson(['Success' => false, 'errorCode' => $errorCode, 'errorMessage' => $errorMessage]);
+  };
+
+  validateEmail($db, $email, $fail);
+
+  $requirements = passwordRequirements($password);
+  if (count(array_filter($requirements)) !== count($requirements)) {
+    $fail(94, 'The password does not meet the requirements.');
+  }
+
+  $accountName = generateAccountName($db, $email);
+  $passwordHash = sha1($password); // config.lua: passwordType = "sha1"
+  $now = time();
+
+  $stmt = $db->prepare('INSERT INTO accounts (name, email, password, creation) VALUES (?, ?, ?, ?)');
+  $stmt->bind_param('sssi', $accountName, $email, $passwordHash, $now);
+  if (!$stmt->execute()) {
+    $stmt->close();
+    $fail(3, 'Failed to create the account.');
+  }
+  $stmt->close();
+
+  sendJson(['Success' => true, 'AccountName' => $accountName]);
 }
 
 function handleCreateAccountAndCharacter(mysqli $db, object $request): void
